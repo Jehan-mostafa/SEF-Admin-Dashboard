@@ -1,10 +1,12 @@
 import { useState } from "react";
 import Sidebar from "./components/layout/Sidebar";
 import Navbar from "./components/layout/Navbar";
+import DashboardPage from "./features/dashboard/pages/DashboardPage";
+
 
 function App() {
   const [activePath, setActivePath] = useState(
-    window.location.pathname || "/dashboard",
+    window.location.pathname === "/" ? "/dashboard" : window.location.pathname,
   );
   const [mobileOpen, setMobileOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
@@ -33,7 +35,9 @@ function App() {
           onLogout={() => {}}
         />
 
-        <main className="min-h-[calc(100vh-90px)] p-4 sm:p-7" />
+        <main className="min-h-[calc(100vh-90px)] p-4 sm:p-7">
+            {activePath === "/dashboard" && <DashboardPage />}
+          </main>
       </div>
     </div>
   );
