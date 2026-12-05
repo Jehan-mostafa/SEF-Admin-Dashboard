@@ -2,12 +2,19 @@ import { useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
 import Sidebar from "../components/layout/Sidebar";
+import { useAuth } from "../features/auth/useAuth";
 
 export default function DashboardLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const { logout } = useAuth();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate("/login", { replace: true });
+  };
 
   return (
     <div
@@ -25,7 +32,7 @@ export default function DashboardLayout() {
           onMenuClick={() => setMobileOpen(true)}
           darkMode={darkMode}
           onToggleTheme={() => setDarkMode((previous) => !previous)}
-          onLogout={() => {}}
+          onLogout={handleLogout}
         />
 
         <main className="min-h-[calc(100vh-90px)] p-4 sm:p-7">

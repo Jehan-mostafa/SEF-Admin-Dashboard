@@ -1,10 +1,2 @@
-import axios from "axios";
-
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
-  headers: {
-    Accept: "application/json",
-  },
-});
-
-export default api;
+// Shared axios instance: same base URL and auth token as the rest of the app.
+export { default } from "./client";

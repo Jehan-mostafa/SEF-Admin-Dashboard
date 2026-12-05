@@ -1,7 +1,11 @@
-import React, { useState } from 'react';
-import axios from 'axios';
+import { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../features/auth/useAuth';
 
 export default function Login() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -13,16 +17,13 @@ export default function Login() {
     setError('');
 
     try {
-      const response = await axios.post('https://e-commerce-api-3wara.vercel.app/api/v1/auth/login', {
-        email,
-        password,
-      });
+      await login(email, password);
 
-      console.log('Login Success:', response.data);
-      alert('تم تسجيل الدخول بنجاح! 🚀');
+      const from = location.state?.from?.pathname;
+      navigate(from && from !== '/login' ? from : '/dashboard', { replace: true });
     } catch (err) {
       console.error('Login Error:', err);
-      setError(err.response?.data?.message || 'حدث خطأ أثناء تسجيل الدخول، تأكد من البيانات.');
+      setError(err.response?.data?.message || err.message || 'حدث خطأ أثناء تسجيل الدخول، تأكد من البيانات.');
     } finally {
       setLoading(false);
     }

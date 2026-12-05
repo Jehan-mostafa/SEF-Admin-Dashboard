@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import DashboardLayout from "../app/DashboardLayout";
 import Login from "../components/Login";
+import { GuestRoute, ProtectedRoute } from "../features/auth/RouteGuards";
 import DashboardPage from "../features/dashboard/pages/DashboardPage";
 import ProductsList from "../features/products/pages/ProductsList";
 import AddProductForm from "../features/products/components/AddProductForm";
@@ -31,23 +32,28 @@ function PagePlaceholder({ title }) {
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route element={<DashboardLayout />}>
-        <Route index element={<Navigate to="/dashboard" replace />} />
-        {pages.map(({ path, element }) => (
-          <Route key={path} path={path} element={element} />
-        ))}
-        {placeholderRoutes.map(({ path, title }) => (
+      <Route element={<GuestRoute />}>
+        <Route path="/login" element={<Login />} />
+      </Route>
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<DashboardLayout />}>
+          <Route index element={<Navigate to="/dashboard" replace />} />
+          {pages.map(({ path, element }) => (
+            <Route key={path} path={path} element={element} />
+          ))}
+          {placeholderRoutes.map(({ path, title }) => (
+            <Route
+              key={path}
+              path={path}
+              element={<PagePlaceholder title={title} />}
+            />
+          ))}
           <Route
-            key={path}
-            path={path}
-            element={<PagePlaceholder title={title} />}
+            path="*"
+            element={<PagePlaceholder title="Page not found" />}
           />
-        ))}
-        <Route
-          path="*"
-          element={<PagePlaceholder title="Page not found" />}
-        />
+        </Route>
       </Route>
     </Routes>
   );
