@@ -40,6 +40,8 @@ export const normalizeProduct = (p) => ({
 
 export const CATEGORIES = ["Electronics", "Fashion", "Home", "Beauty", "Sports", "Books", "Other"];
 
+// gallery: [{ src, file }]  (file = a newly picked File, otherwise an existing image URL)
+// Sends JSON when there are no new files, otherwise multipart FormData.
 export function buildProductPayload(fields, gallery) {
   const keptImages = gallery.filter((g) => !g.file).map((g) => g.src);
   const newFiles = gallery.filter((g) => g.file).map((g) => g.file);

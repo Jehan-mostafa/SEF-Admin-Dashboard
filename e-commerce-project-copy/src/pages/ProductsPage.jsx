@@ -6,14 +6,13 @@ import { normalizeProduct } from "../utils/product";
 import QuickEditModal from "../components/QuickEditModal";
 import {
   fetchProducts,
-  addToCart,
   createProduct,
   deleteProduct,
 } from "../APIS/products.api";
 import "./ProductsPage.css";
 
 const formatPrice = (n) =>
-  "EGP " + n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  "$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 2, useGrouping: false });
 
 const Icon = ({ d, size = 18, fill = "none" }) => (
   <svg
@@ -31,10 +30,7 @@ const Icon = ({ d, size = 18, fill = "none" }) => (
   </svg>
 );
 
-const HEART =
-  "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z";
 const SEARCH = "M21 21l-4.3-4.3M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14z";
-const CART = "M6 6h15l-1.5 9h-12zM6 6L5 3H2M9 20a1 1 0 1 0 0 .01M18 20a1 1 0 1 0 0 .01";
 const STAR =
   "M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z";
 const PLUS = "M12 5v14M5 12h14";
@@ -43,19 +39,6 @@ const EYE = "M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7zM12 9a3 3 0 1 0 0 6 3 3
 const EDIT = "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z";
 const SLIDERS = "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6";
 const TRASH = "M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6";
-
-function Stars({ value, count }) {
-  return (
-    <div className="stars">
-      {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} className={i <= Math.round(value) ? "star on" : "star"}>
-          <Icon d={STAR} size={15} fill="currentColor" />
-        </span>
-      ))}
-      <span className="stars-count">({count})</span>
-    </div>
-  );
-}
 
 const PRODUCT_IMAGES = [
   "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=900&auto=format&fit=crop&q=85",
@@ -76,26 +59,16 @@ const getProductImage = (product) => {
   return PRODUCT_IMAGES[seed % PRODUCT_IMAGES.length];
 };
 
-function ProductCard({
-  product,
-  liked,
-  onToggleLike,
-  onAddToCart,
-  onView,
-  onEdit,
-  onQuickEdit,
-  onDelete,
-}) {
-  const { name, category, price, oldPrice, rating, reviews, stock } = product;
+function ProductCard({ product, onView, onEdit, onQuickEdit, onDelete }) {
+  const { name, category, subcategory, brand, price, discountPrice, stock, featured, tags } = product;
   const image = getProductImage(product);
   const outOfStock = stock <= 0;
-  const discount =
-    oldPrice && oldPrice > price
-      ? Math.round(((oldPrice - price) / oldPrice) * 100)
-      : 0;
+  const meta = [category, subcategory, brand].filter(Boolean).join(" · ");
+  const blurb = product.shortDescription || product.description;
+  const off = Number(discountPrice) > 0 ? Number(discountPrice) : 0;
 
   return (
-    <article className={`card ${outOfStock ? "is-out" : ""}`}>
+    <article className="card">
       <div className="card-media">
         <img
           className="product-image"
@@ -108,44 +81,35 @@ function ProductCard({
           }}
         />
 
-        <div className="card-top">
-          <span className="chip">{category}</span>
-          <div className="card-top-right">
-            {discount > 0 && <span className="discount">-{discount}%</span>}
-            <button
-              type="button"
-              className={`like ${liked ? "liked" : ""}`}
-              onClick={() => onToggleLike(product.id)}
-              aria-label="Add to wishlist"
-            >
-              <Icon d={HEART} size={17} fill={liked ? "currentColor" : "none"} />
-            </button>
-          </div>
-        </div>
-
-        {outOfStock && <span className="stock-ribbon">Out of Stock</span>}
+        {featured && (
+          <span className="badge-featured">
+            <Icon d={STAR} size={13} /> Featured
+          </span>
+        )}
+        <span className={`badge-stock ${outOfStock ? "out" : "in"}`}>
+          {outOfStock ? "Out of Stock" : `${stock} in stock`}
+        </span>
       </div>
 
       <div className="card-body">
         <h3 className="card-title" title={name}>
           {name}
         </h3>
-        <Stars value={rating} count={reviews} />
+        <p className="card-meta">{meta}</p>
+        <p className="card-desc">{blurb}</p>
 
         <div className="price-row">
           <span className="price">{formatPrice(price)}</span>
-          {discount > 0 && <span className="old-price">{formatPrice(oldPrice)}</span>}
+          {off > 0 && <span className="off">−{formatPrice(off)} off</span>}
         </div>
 
-        <button
-          type="button"
-          className="btn-cart"
-          disabled={outOfStock}
-          onClick={() => onAddToCart(product)}
-        >
-          <Icon d={CART} />
-          {outOfStock ? "Out of Stock" : "Add to Cart"}
-        </button>
+        {tags?.length > 0 && (
+          <div className="tags">
+            {tags.map((t) => (
+              <span key={t} className="tag">{t}</span>
+            ))}
+          </div>
+        )}
 
         <div className="card-actions">
           <button type="button" className="act" onClick={() => onView(product)}>
@@ -157,9 +121,11 @@ function ProductCard({
           <button type="button" className="act" onClick={() => onQuickEdit(product)}>
             <Icon d={SLIDERS} size={15} /> Quick Edit
           </button>
-          <button type="button" className="act act-danger" onClick={() => onDelete(product)}>
-            <Icon d={TRASH} size={15} /> Delete
-          </button>
+          <div className="act-end">
+            <button type="button" className="act act-danger" onClick={() => onDelete(product)}>
+              <Icon d={TRASH} size={15} /> Delete
+            </button>
+          </div>
         </div>
       </div>
     </article>
@@ -369,9 +335,7 @@ export default function ProductsPage() {
 
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
-  const [liked, setLiked] = useState(new Set());
   const [modal, setModal] = useState(null); 
-
   useEffect(() => {
     let cancelled = false;
 
@@ -410,23 +374,6 @@ export default function ProductsPage() {
       cancelled = true;
     };
   }, []);
-
-  async function handleAddToCart(product) {
-    try {
-      await addToCart(product.id, 1);
-    } catch (err) {
-      console.warn("Server cart unavailable, saved locally:", err.response ?? err);
-      try {
-        const cart = JSON.parse(localStorage.getItem("cart") ?? "[]");
-        const item = cart.find((i) => i.productId === product.id);
-        if (item) item.quantity += 1;
-        else cart.push({ productId: product.id, quantity: 1 });
-        localStorage.setItem("cart", JSON.stringify(cart));
-      } catch {
-      }
-    }
-    toast.success(`${product.name} added to cart`);
-  }
 
   const errMsg = (err) => err.response?.data?.message ?? err.message ?? "Something went wrong";
 
@@ -470,13 +417,6 @@ export default function ProductsPage() {
     }
   }
 
-  const toggleLike = (id) =>
-    setLiked((prev) => {
-      const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
-      return next;
-    });
-
   const visible = useMemo(
     () => products.filter((p) => !search || p.name.toLowerCase().includes(search.toLowerCase())),
     [products, search]
@@ -512,9 +452,6 @@ export default function ProductsPage() {
               <ProductCard
                 key={p.id}
                 product={p}
-                liked={liked.has(p.id)}
-                onToggleLike={toggleLike}
-                onAddToCart={handleAddToCart}
                 onView={(product) => setModal({ type: "view", product })}
                 onEdit={(product) => navigate(`/products/${product.id}/edit`, { state: { product } })}
                 onQuickEdit={(product) => setModal({ type: "quick", product })}
