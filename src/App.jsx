@@ -1,46 +1,91 @@
-import { useState } from "react";
-import Sidebar from "./components/layout/Sidebar";
-import Navbar from "./components/layout/Navbar";
-import DashboardPage from "./features/dashboard/pages/DashboardPage";
-
+import { useCallback, useEffect, useState } from "react";
+import DashboardPage from "./features/dashboard/pages/DashboardPage.jsx";
+import LoginPage from "./features/auth/pages/LoginPage.jsx";
+import { login, logout, getme } from "./api/auth.api.js";
+import "./App.css";
 
 function App() {
-  const [activePath, setActivePath] = useState(
-    window.location.pathname === "/" ? "/dashboard" : window.location.pathname,
-  );
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
+  const [user, setUser] = useState(null);
+  const [checking, setChecking] = useState(true);
+  const [loggingIn, setLoggingIn] = useState(false);
+  const [loginError, setLoginError] = useState("");
 
-  const handleNavigate = (path) => {
-    setActivePath(path);
-    window.history.pushState({}, "", path);
+  const verifySession = useCallback(async () => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      setUser(null);
+      setChecking(false);
+      return;
+    }
+
+    try {
+      const response = await getme();
+      setUser(response.data?.user || null);
+    } catch {
+      localStorage.removeItem("token");
+      setUser(null);
+    } finally {
+      setChecking(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    verifySession();
+  }, [verifySession]);
+
+  const handleLogin = async (credentials) => {
+    setLoggingIn(true);
+    setLoginError("");
+
+    try {
+      const response = await login(credentials);
+      const token = response.data?.token;
+
+      if (!token) {
+        throw new Error("The server did not return an authentication token.");
+      }
+
+      localStorage.setItem("token", token);
+      const profile = await getme();
+      setUser(profile.data?.user || null);
+    } catch (error) {
+      localStorage.removeItem("token");
+      setLoginError(
+        error.response?.data?.message ||
+        error.message ||
+        "Login failed. Please check your credentials."
+      );
+    } finally {
+      setLoggingIn(false);
+    }
   };
 
-  return (
-    <div
-      className={`min-h-screen bg-page text-ink transition-colors ${darkMode ? "dark-theme" : ""}`}
-    >
-      <Sidebar
-        activePath={activePath}
-        onNavigate={handleNavigate}
-        mobileOpen={mobileOpen}
-        onClose={() => setMobileOpen(false)}
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } catch (error) {
+      console.error("Logout request failed:", error);
+    } finally {
+      localStorage.removeItem("token");
+      setUser(null);
+    }
+  };
+
+  if (checking) {
+    return <div className="auth-loading">KODA.</div>;
+  }
+
+  if (!user) {
+    return (
+      <LoginPage
+        onLogin={handleLogin}
+        loading={loggingIn}
+        error={loginError}
       />
+    );
+  }
 
-      <div className="min-h-screen md:ml-70">
-        <Navbar
-          onMenuClick={() => setMobileOpen(true)}
-          darkMode={darkMode}
-          onToggleTheme={() => setDarkMode((previous) => !previous)}
-          onLogout={() => {}}
-        />
-
-        <main className="min-h-[calc(100vh-90px)] p-4 sm:p-7">
-            {activePath === "/dashboard" && <DashboardPage />}
-          </main>
-      </div>
-    </div>
-  );
+  return <DashboardPage currentUser={user} onLogout={handleLogout} />;
 }
 
 export default App;
