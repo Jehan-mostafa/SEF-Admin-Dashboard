@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Activity, Bell, Box, ChartNoAxesCombined, ChevronDown, CircleDollarSign,
-  ClipboardList, LayoutDashboard, LogOut, Menu, Package, Plus, RefreshCw,
+  ClipboardList, LayoutDashboard, LogOut, Menu, Moon, Package, Plus, Sun, RefreshCw,
   Search, Settings, ShoppingBag, ShoppingCart, Trash2, Users, X, Save,
 } from 'lucide-react'
 import { fetchUser, addUser, updateUser, deleteUser } from '../../../api/users.api.js'
@@ -76,6 +76,46 @@ function DataTable({ type, rows, loading, onEdit, onDelete }) {
   </tbody></table></div>
 }
 
+
+function RecentOrders({ orders, loading, onEdit, onDelete }) {
+  return (
+    <div className="recent-orders-list">
+      {loading ? (
+        <p className="orders-message">Loading recent orders...</p>
+      ) : orders.length === 0 ? (
+        <p className="orders-message">No orders available yet.</p>
+      ) : orders.slice(0, 5).map((order, index) => {
+        const id = idOf(order) || index
+        const customer = order?.user?.name || order?.customer?.name ||
+          order?.customerName || order?.user?.email || 'Unknown customer'
+        const status = String(order?.status || 'pending').toLowerCase()
+
+        return (
+          <article className="recent-order-card" key={id}>
+            <div className="recent-order-id">
+              <span className="order-mini-icon"><ShoppingCart size={17}/></span>
+              <div>
+                <b>#{String(id).slice(-8)}</b>
+                <small>{customer}</small>
+              </div>
+            </div>
+            <div className="recent-order-details">
+              <b>{money(order?.total || order?.totalPrice || order?.amount)}</b>
+              <small>{dateOf(order?.createdAt || order?.created_at)}</small>
+            </div>
+            <span className={`status-badge ${status}`}>{order?.status || 'Pending'}</span>
+            <div className="row-actions">
+              <button onClick={() => onEdit(order)} className="text-action">Update</button>
+              <button onClick={() => onDelete(order)} className="icon-danger" aria-label="Delete order">
+                <Trash2 size={15}/>
+              </button>
+            </div>
+          </article>
+        )
+      })}
+    </div>
+  )
+}
 
 function RecordModal({ type, initial, onClose, onSave, saving }) {
   const product = type === 'products'
@@ -259,6 +299,12 @@ function RecordModal({ type, initial, onClose, onSave, saving }) {
 
 export default function DashboardPage({ currentUser, onLogout }) {
   const [section, setSection] = useState('overview')
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('koda-admin-theme') === 'dark')
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark-theme', darkMode)
+    localStorage.setItem('koda-admin-theme', darkMode ? 'dark' : 'light')
+  }, [darkMode])
   const [users, setUsers] = useState([]); const [products, setProducts] = useState([]); const [orders, setOrders] = useState([]); const [carts, setCarts] = useState([])
   const [loading, setLoading] = useState(false); const [refreshing, setRefreshing] = useState(false); const [search, setSearch] = useState('')
   const [modal, setModal] = useState(null); const [saving, setSaving] = useState(false); const [deleteConfirm, setDeleteConfirm] = useState(null); const [deleting, setDeleting] = useState(false); const [notice, setNotice] = useState(''); const [error, setError] = useState(''); const [mobileNav, setMobileNav] = useState(false)
@@ -296,6 +342,24 @@ export default function DashboardPage({ currentUser, onLogout }) {
   const rows = section === 'products' ? products : section === 'orders' ? orders : section === 'carts' ? carts : users
   const filteredRows = useMemo(() => rows.filter(item => JSON.stringify(item).toLowerCase().includes(search.toLowerCase().trim())), [rows, search])
   const revenue = orders.reduce((sum, order) => sum + (Number(order?.total || order?.totalPrice || order?.amount) || 0), 0)
+  const now = new Date()
+  const monthlyRevenue = orders.reduce((sum, order) => {
+    const d = new Date(order?.createdAt || order?.created_at || order?.date)
+    const valid = !Number.isNaN(d.getTime())
+    const sameMonth = valid && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
+    return sameMonth ? sum + (Number(order?.total || order?.totalPrice || order?.amount) || 0) : sum
+  }, 0)
+
+
+const orderStatusSummary = useMemo(() => {
+  const counts = new Map()
+  orders.forEach(order => {
+    const status = String(order?.status || 'pending').trim().toLowerCase()
+    counts.set(status, (counts.get(status) || 0) + 1)
+  })
+  return Array.from(counts, ([status, count]) => ({ status, count }))
+}, [orders])
+
   const title = sections.find(item => item.id === section)?.label || 'Dashboard'
 
   const saveRecord = async payload => {
@@ -338,13 +402,97 @@ export default function DashboardPage({ currentUser, onLogout }) {
   return <div className="admin-shell">
     <aside className={`admin-sidebar ${mobileNav ? 'mobile-open' : ''}`}><div className="sidebar-brand"><span className="brand-icon"><ShoppingBag size={20}/></span><span>KODA<b>.</b><small>ADMIN PANEL</small></span><button className="mobile-close" onClick={() => setMobileNav(false)}><X size={18}/></button></div><div className="nav-caption">WORKSPACE</div><nav className="admin-nav">{sections.map(item => <button key={item.id} className={section === item.id || (item.id === 'products' && section === 'add-product') ? 'selected' : ''} onClick={() => changeSection(item.id)}><item.icon size={18}/><span>{item.label}</span>{item.id === 'orders' && <i>{orders.length}</i>}</button>)}</nav><div className="sidebar-bottom"><div className="sidebar-tip"><Activity size={17}/><b>KODA workspace</b><p>Manage your store operations from one place.</p></div><button className="logout-button" onClick={onLogout}><LogOut size={17}/> Sign out</button></div></aside>
     {mobileNav && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileNav(false)}/>}
-    <main className="admin-main"><header className="admin-topbar"><button className="mobile-menu" onClick={() => setMobileNav(true)}><Menu size={20}/></button><div className="breadcrumbs">Workspace <span>/</span> <b>{section === 'add-product' ? 'Add Product' : title}</b></div><div className="topbar-right"><span className="live-indicator"><i/> API workspace</span><button className="notification-button" aria-label="Notifications"><Bell size={18}/></button><div className="admin-user"><span className="user-avatar">{(currentUser?.name || currentUser?.email || 'A').slice(0,1).toUpperCase()}</span><span><b>{currentUser?.name || currentUser?.fullName || 'Administrator'}</b><small>Administrator</small></span><ChevronDown size={14}/></div></div></header>
+    <main className="admin-main"><header className="admin-topbar"><button className="mobile-menu" onClick={() => setMobileNav(true)}><Menu size={20}/></button><div className="topbar-brand"><img src="/logo.png" alt="KODA STORE" /></div><div className="topbar-right"><span className="live-indicator"><i/> API workspace</span><button className="notification-button" aria-label="Notifications"><Bell size={18}/></button><button className="notification-button" onClick={() => setDarkMode(value => !value)} aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'} title={darkMode ? 'Light mode' : 'Dark mode'}>{darkMode ? <Sun size={18}/> : <Moon size={18}/>}</button><button type="button" className="topbar-logout-button" onClick={onLogout} aria-label="Sign out" title="Sign out"><LogOut size={19}/><span>Logout</span></button></div></header>
       <div className="page-content"><div className="page-title-row"><div><span className="eyebrow">KODA STORE MANAGEMENT</span><h1>{section === 'overview' ? 'Dashboard overview' : section === 'add-product' ? 'Add Product' : title}</h1><p>{section === 'overview' ? 'Monitor your store performance and activity.' : section === 'settings' ? 'Manage your local dashboard preferences.' : `Manage your store ${title.toLowerCase()} records.`}</p></div><button className="secondary-button refresh-control" onClick={() => loadData(true)} disabled={refreshing}><RefreshCw size={15} className={refreshing ? 'rotate' : ''}/>{refreshing ? 'Refreshing' : 'Refresh data'}</button></div>
+      {section === 'overview' && <section className="welcome-banner">
+        <div className="welcome-copy">
+          <span className="welcome-label">KODA STORE · ADMIN</span>
+          <h2>Welcome back, {currentUser?.name || currentUser?.fullName || currentUser?.email || 'Administrator'}!</h2>
+          <p>Here’s what’s happening with your store today.</p>
+          <div className="welcome-metrics">
+            <span><b>{loading ? '—' : orders.length}</b> Total orders</span>
+            <span><b>{loading ? '—' : products.length}</b> Products</span>
+          </div>
+        </div>
+        <div className="welcome-art"><ShoppingBag size={76}/></div>
+      </section>}
       {error && <div className="notice error-notice">{error}<button onClick={() => setError('')}><X size={15}/></button></div>}{notice && <div className="notice success-notice">{notice}<button onClick={() => setNotice('')}><X size={15}/></button></div>}
       {section === 'overview' ? <>
-        <div className="stats-grid"><StatCard title="Total users" value={loading ? '—' : users.length.toLocaleString()} note="Accounts returned by API" icon={Users} color="violet"/><StatCard title="Total products" value={loading ? '—' : products.length.toLocaleString()} note="Products returned by API" icon={Box} color="blue"/><StatCard title="Total orders" value={loading ? '—' : orders.length.toLocaleString()} note="Orders returned by API" icon={ClipboardList} color="orange"/><StatCard title="Order revenue" value={loading ? '—' : money(revenue)} note="Sum of available order totals" icon={CircleDollarSign} color="green"/><StatCard title="Shopping carts" value={loading ? '—' : carts.length.toLocaleString()} note="Carts returned by API" icon={ShoppingCart} color="blue"/><StatCard title="Pending orders" value={loading ? '—' : orders.filter(x => String(x?.status || 'pending').toLowerCase() === 'pending').length} note="Based on returned order status" icon={ChartNoAxesCombined} color="orange"/></div>
-        <div className="overview-grid"><section className="panel"><div className="panel-heading"><div><h2>Recent orders</h2><p>Latest orders returned by your API</p></div><button className="text-action" onClick={() => changeSection('orders')}>View all</button></div><DataTable type="orders" rows={orders.slice(0,5)} loading={loading} onEdit={editRecord} onDelete={removeRecord}/></section><section className="panel health-panel"><div className="panel-heading"><div><h2>Store snapshot</h2><p>Current data availability</p></div><ChartNoAxesCombined size={19}/></div><div className="snapshot-row"><span>Users</span><b>{users.length}</b></div><div className="snapshot-row"><span>Products</span><b>{products.length}</b></div><div className="snapshot-row"><span>Orders</span><b>{orders.length}</b></div><div className="snapshot-row"><span>Carts</span><b>{carts.length}</b></div><div className="snapshot-foot"><span className="health-dot"/> Figures reflect data returned by configured API endpoints.</div></section></div>
-        <section className="panel latest-products"><div className="panel-heading"><div><h2>Products</h2><p>Recently returned products</p></div><button className="text-action" onClick={() => changeSection('products')}>Manage products</button></div><DataTable type="products" rows={products.slice(0,5)} loading={loading} onEdit={record => setModal({ type: 'products', record })} onDelete={record => setDeleteConfirm({ record, type: 'products' })}/></section>
+        <div className="stats-grid"><StatCard title="Total users" value={loading ? '—' : users.length.toLocaleString()} note="Accounts returned by API" icon={Users} color="violet"/><StatCard title="This Month" value={loading ? '...' : money(monthlyRevenue)} note="Revenue from this month orders" icon={CircleDollarSign} color="green"/><StatCard title="Total products" value={loading ? '—' : products.length.toLocaleString()} note="Products returned by API" icon={Box} color="blue"/><StatCard title="Total orders" value={loading ? '—' : orders.length.toLocaleString()} note="Orders returned by API" icon={ClipboardList} color="orange"/><StatCard title="Order revenue" value={loading ? '—' : money(revenue)} note="Sum of available order totals" icon={CircleDollarSign} color="green"/><StatCard title="Shopping carts" value={loading ? '—' : carts.length.toLocaleString()} note="Carts returned by API" icon={ShoppingCart} color="blue"/><StatCard title="Pending orders" value={loading ? '—' : orders.filter(x => String(x?.status || 'pending').toLowerCase() === 'pending').length} note="Based on returned order status" icon={ChartNoAxesCombined} color="orange"/></div>
+        <section className="order-status-section">
+          <div className="panel-heading">
+            <div>
+              <h2>Order Status Overview</h2>
+              <p>Live breakdown of orders by their current status</p>
+            </div>
+            <span className="status-total">{loading ? '—' : orders.length} Orders</span>
+          </div>
+          <div className="order-status-grid">
+            {orderStatusSummary.map(({ status, count }) => (
+              <article className={`order-status-card status-${status.replace(/[^a-z0-9_-]/g, '-')}`} key={status}>
+                <span className="order-status-name">{status.replace(/[_-]/g, ' ')}</span>
+                <strong>{loading ? '—' : count}</strong>
+                <div className="status-progress">
+                  <span style={{ width: `${orders.length ? (count / orders.length) * 100 : 0}%` }} />
+                </div>
+                <small>{orders.length ? Math.round((count / orders.length) * 100) : 0}% of orders</small>
+              </article>
+            ))}
+            {!loading && orderStatusSummary.length === 0 && (
+              <p className="status-empty">No order status data available yet.</p>
+            )}
+          </div>
+        </section>
+        <div className="overview-grid"><section className="panel"><div className="panel-heading"><div><h2>Recent orders</h2><p>Latest orders returned by your API</p></div><button className="text-action" onClick={() => changeSection('orders')}>View all</button></div><RecentOrders orders={orders} loading={loading} onEdit={editRecord} onDelete={record => setDeleteConfirm({ record, type: 'orders' })}/></section><section className="panel health-panel"><div className="panel-heading"><div><h2>Store snapshot</h2><p>Current data availability</p></div><ChartNoAxesCombined size={19}/></div><div className="snapshot-row"><span>Users</span><b>{users.length}</b></div><div className="snapshot-row"><span>Products</span><b>{products.length}</b></div><div className="snapshot-row"><span>Orders</span><b>{orders.length}</b></div><div className="snapshot-row"><span>Carts</span><b>{carts.length}</b></div><div className="snapshot-foot"><span className="health-dot"/> Figures reflect data returned by configured API endpoints.</div></section></div>
+        <section className="panel latest-products">
+          <div className="panel-heading">
+            <div><h2>Product Highlights</h2><p>Products from your store catalog</p></div>
+            <button className="text-action" onClick={() => changeSection('products')}>Manage products</button>
+          </div>
+          {loading ? <p className="products-message">Loading products...</p> :
+            products.length === 0 ? <p className="products-message">No products available.</p> :
+            <div className="product-highlights-grid">
+              {products.slice(0, 5).map(product => {
+                const productId = idOf(product)
+                const imageUrl = product?.images?.[0]?.url
+                const hasDiscount = Number(product?.discountPrice) > 0 &&
+                  Number(product.discountPrice) < Number(product?.price)
+
+                return <article className="highlight-product-card" key={productId}>
+                  <div className="highlight-product-image">
+                    {imageUrl ?
+                      <img
+                        src={imageUrl}
+                        alt={nameOf(product)}
+                        loading="lazy"
+                        onError={e => {
+                          e.currentTarget.style.display = 'none'
+                          e.currentTarget.parentElement.classList.add('image-load-failed')
+                        }}
+                      /> :
+                      <div className="highlight-image-placeholder"><Package size={30}/></div>}
+                    {product?.featured && <span className="featured-tag">Featured</span>}
+                  </div>
+                  <div className="highlight-product-info">
+                    <span className="highlight-category">{product?.category?.name || product?.category || 'Uncategorized'}</span>
+                    <h3>{nameOf(product)}</h3>
+                    <div className="highlight-product-price">
+                      <strong>{money(hasDiscount ? product.discountPrice : product.price)}</strong>
+                      {hasDiscount && <del>{money(product.price)}</del>}
+                    </div>
+                    <div className="highlight-product-meta">
+                      <span>Stock: {product?.stock ?? '—'}</span>
+                      <span>{Number(product?.averageRating) > 0 ? `★ ${Number(product.averageRating).toFixed(1)}` : 'No rating'}</span>
+                    </div>
+                    <div className="highlight-product-actions">
+                      <button className="text-action" onClick={() => setModal({ type: 'products', record: product })}>Edit</button>
+                      <button className="icon-danger" aria-label="Delete product" onClick={() => setDeleteConfirm({ record: product, type: 'products' })}><Trash2 size={15}/></button>
+                    </div>
+                  </div>
+                </article>
+              })}
+            </div>}
+        </section>
       </> : section === 'settings' ? <section className="panel settings-panel"><div className="panel-heading"><div><h2>Dashboard preferences</h2><p>These preferences are stored in this browser only.</p></div><Settings size={19}/></div><form className="modal-fields settings-fields" onSubmit={saveSettings}><label>Store display name<input value={settings.storeName} onChange={e => setSettings(s => ({ ...s, storeName: e.target.value }))}/></label><label>Display currency<select value={settings.currency} onChange={e => setSettings(s => ({ ...s, currency: e.target.value }))}><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="ILS">ILS — Israeli Shekel</option></select></label><label className="setting-check"><input type="checkbox" checked={settings.compact} onChange={e => setSettings(s => ({ ...s, compact: e.target.checked }))}/> Use compact dashboard spacing</label><button className="primary-button" type="submit"><Save size={16}/> Save preferences</button></form></section>
       : section === 'add-product' ? <section className="panel records-panel"><div className="records-toolbar"><div><h2>Create a product</h2><p>Enter the product details to add it to your catalog.</p></div><button className="primary-button" onClick={() => setModal({ type: 'products', record: null })}><Plus size={16}/> Open product form</button></div></section>
       : <section className="panel records-panel"><div className="records-toolbar"><div><h2>{title}</h2><p>{rows.length} records available</p></div><div className="records-actions"><label className="search-field"><Search size={16}/><input placeholder={`Search ${title.toLowerCase()}…`} value={search} onChange={e => setSearch(e.target.value)}/></label>{(section === 'products' || section === 'users') && <button className="primary-button" onClick={() => setModal({ type: section, record: null })}><Plus size={16}/> Add {section === 'products' ? 'product' : 'user'}</button>}</div></div><DataTable type={section} rows={filteredRows} loading={loading} onEdit={editRecord} onDelete={removeRecord}/><div className="table-bottom">Showing {filteredRows.length} of {rows.length} records</div></section>}

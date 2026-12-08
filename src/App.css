@@ -552,3 +552,639 @@
   from { opacity: 0; transform: translateY(10px) scale(.97); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
+
+/* KODA dashboard welcome banner */
+.welcome-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 205px;
+  overflow: hidden;
+  margin-bottom: 22px;
+  padding: 28px 34px;
+  color: #f7fbff;
+  background:
+    radial-gradient(circle at 85% 20%, #1b789455, transparent 35%),
+    linear-gradient(115deg, #10243d 0%, #123b55 55%, #126477 100%);
+  border: 1px solid #28718a;
+  border-radius: 21px;
+  box-shadow: 0 15px 40px #02081755;
+}
+
+.welcome-copy {
+  position: relative;
+  z-index: 2;
+}
+
+.welcome-label {
+  color: #70e5df;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+}
+
+.welcome-copy h2 {
+  margin: 13px 0 8px;
+  color: #fff;
+  font-size: clamp(22px, 3vw, 31px);
+  letter-spacing: -.7px;
+}
+
+.welcome-copy p {
+  margin: 0;
+  color: #c1d8e7;
+  font-size: 12px;
+}
+
+.welcome-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 25px;
+  margin-top: 23px;
+}
+
+.welcome-metrics span {
+  color: #b9d4e2;
+  font-size: 11px;
+}
+
+.welcome-metrics b {
+  margin-right: 5px;
+  color: #fff;
+  font-size: 17px;
+}
+
+.welcome-art {
+  width: 125px;
+  height: 125px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #8af2e7;
+  background: #ffffff12;
+  border: 1px solid #ffffff25;
+  border-radius: 30px;
+  transform: rotate(-8deg);
+  box-shadow: 0 15px 35px #06192c44;
+}
+
+@media (max-width: 600px) {
+  .welcome-banner {
+    min-height: 175px;
+    padding: 22px 19px;
+    border-radius: 16px;
+  }
+
+  .welcome-art {
+    width: 65px;
+    height: 65px;
+    border-radius: 17px;
+  }
+
+  .welcome-art svg {
+    width: 38px;
+    height: 38px;
+  }
+
+  .welcome-copy h2 {
+    font-size: 21px;
+  }
+
+  .welcome-metrics {
+    gap: 14px;
+    margin-top: 17px;
+  }
+}
+
+/* KODA statistics cards redesign */
+.stats-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.stat-card {
+  min-height: 158px;
+  padding: 19px 20px;
+  background:
+    radial-gradient(circle at 100% 0%, var(--card-glow, #20c7c912), transparent 48%),
+    linear-gradient(145deg, #151f35, #10182b);
+  border: 1px solid #2a3850;
+  border-radius: 18px;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--card-accent);
+  box-shadow: 0 12px 28px #02081766;
+}
+
+.stat-card:before {
+  height: 3px;
+  background: linear-gradient(90deg, var(--card-accent), transparent);
+}
+
+.stat-card:nth-child(1) { --card-accent: #38d9b2; --card-glow: #38d9b218; }
+.stat-card:nth-child(2) { --card-accent: #54b9f5; --card-glow: #54b9f518; }
+.stat-card:nth-child(3) { --card-accent: #ffad63; --card-glow: #ffad6318; }
+.stat-card:nth-child(4) { --card-accent: #a995ff; --card-glow: #a995ff18; }
+.stat-card:nth-child(5) { --card-accent: #35d0df; --card-glow: #35d0df18; }
+.stat-card:nth-child(6) { --card-accent: #f27da9; --card-glow: #f27da918; }
+
+.stat-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 14px;
+  border: 1px solid #ffffff12;
+  border-radius: 13px;
+}
+
+.stat-card p {
+  margin: 0 0 7px;
+  color: #a6b4c9;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.stat-card strong {
+  color: #f8fbff;
+  font-size: clamp(25px, 2.5vw, 32px);
+  font-weight: 800;
+  letter-spacing: -.8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-card small {
+  margin-top: 8px;
+  color: #8292aa;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+@media (max-width: 760px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stat-card {
+    min-height: 143px;
+    padding: 14px;
+  }
+
+  .stat-card strong {
+    font-size: 23px;
+  }
+}
+
+/* KODA order status overview */
+.order-status-section {
+  margin-bottom: 20px;
+  padding: 20px;
+  background: linear-gradient(145deg, #111c30, #10182a);
+  border: 1px solid #293950;
+  border-radius: 18px;
+}
+
+.order-status-section .panel-heading {
+  margin-bottom: 18px;
+}
+
+.status-total {
+  padding: 7px 11px;
+  color: #70e4dc;
+  background: #153b49;
+  border: 1px solid #286071;
+  border-radius: 30px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.order-status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 12px;
+}
+
+.order-status-card {
+  --status-color: #35c9d4;
+  min-width: 0;
+  padding: 15px;
+  background: #0b1426;
+  border: 1px solid #293950;
+  border-radius: 13px;
+}
+
+.order-status-card[class*="status-pending"] { --status-color: #f3bd57; }
+.order-status-card[class*="status-processing"] { --status-color: #59c7f3; }
+.order-status-card[class*="status-shipped"] { --status-color: #a99aff; }
+.order-status-card[class*="status-delivered"] { --status-color: #45d7a9; }
+.order-status-card[class*="status-completed"] { --status-color: #45d7a9; }
+.order-status-card[class*="status-cancelled"] { --status-color: #f17d9b; }
+.order-status-card[class*="status-refunded"] { --status-color: #e49bcb; }
+
+.order-status-name {
+  display: block;
+  overflow: hidden;
+  color: #aab8ca;
+  font-size: 11px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.order-status-card strong {
+  display: block;
+  margin: 11px 0;
+  color: #f7faff;
+  font-size: 27px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-progress {
+  height: 5px;
+  overflow: hidden;
+  background: #26344a;
+  border-radius: 10px;
+}
+
+.status-progress span {
+  display: block;
+  height: 100%;
+  background: var(--status-color);
+  border-radius: inherit;
+  transition: width .3s ease;
+}
+
+.order-status-card small {
+  display: block;
+  margin-top: 9px;
+  color: #8494aa;
+  font-size: 10px;
+}
+
+.status-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 20px;
+  color: #8c9bb0;
+  text-align: center;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .order-status-section {
+    padding: 15px 12px;
+  }
+
+  .order-status-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .order-status-card {
+    padding: 12px;
+  }
+
+  .order-status-card strong {
+    font-size: 23px;
+  }
+}
+
+/* KODA product highlights */
+.product-highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.highlight-product-card {
+  min-width: 0;
+  overflow: hidden;
+  background: #0b1426;
+  border: 1px solid #293950;
+  border-radius: 15px;
+  transition: transform .2s ease, border-color .2s ease;
+}
+
+.highlight-product-card:hover {
+  transform: translateY(-4px);
+  border-color: #2bc5cf;
+}
+
+.highlight-product-image {
+  position: relative;
+  height: 145px;
+  overflow: hidden;
+  background: #15243a;
+}
+
+.highlight-product-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform .3s ease;
+}
+
+.highlight-product-card:hover .highlight-product-image img {
+  transform: scale(1.06);
+}
+
+.highlight-image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: #6c91a8;
+}
+
+.featured-tag {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  padding: 5px 8px;
+  color: #09202b;
+  background: #69e3d0;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.highlight-product-info {
+  padding: 12px;
+}
+
+.highlight-category {
+  display: block;
+  overflow: hidden;
+  color: #48cbd6;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.highlight-product-info h3 {
+  min-height: 34px;
+  margin: 7px 0 10px;
+  overflow: hidden;
+  color: #f4f7fc;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.highlight-product-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.highlight-product-price strong {
+  color: #75e2d0;
+  font-size: 15px;
+}
+
+.highlight-product-price del {
+  color: #8290a5;
+  font-size: 10px;
+}
+
+.highlight-product-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
+  color: #9baac0;
+  border-top: 1px solid #26354b;
+  font-size: 9px;
+}
+
+.highlight-product-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 11px;
+}
+
+.products-message {
+  padding: 22px;
+  color: #8d9bb0;
+  text-align: center;
+  font-size: 12px;
+}
+
+@media (max-width: 1100px) {
+  .product-highlights-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .product-highlights-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .highlight-product-image {
+    height: 125px;
+  }
+
+  .highlight-product-info {
+    padding: 10px;
+  }
+}
+
+/* KODA recent orders list */
+.recent-orders-list {
+  display: grid;
+  gap: 9px;
+}
+
+.recent-order-card {
+  display: grid;
+  grid-template-columns: minmax(130px, 1.4fr) minmax(90px, .8fr) auto auto;
+  align-items: center;
+  gap: 13px;
+  padding: 12px;
+  background: #0c1527;
+  border: 1px solid #26364c;
+  border-radius: 12px;
+  transition: background .2s ease, border-color .2s ease;
+}
+
+.recent-order-card:hover {
+  background: #142239;
+  border-color: #347083;
+}
+
+.recent-order-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.order-mini-icon {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #6bdbdf;
+  background: #153849;
+  border-radius: 10px;
+}
+
+.recent-order-id b,
+.recent-order-details b {
+  display: block;
+  overflow: hidden;
+  color: #f2f6fc;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-order-id small,
+.recent-order-details small {
+  display: block;
+  overflow: hidden;
+  margin-top: 5px;
+  color: #8494aa;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-order-details {
+  min-width: 0;
+}
+
+.recent-order-details b {
+  color: #76e0ce;
+  font-size: 12px;
+}
+
+.orders-message {
+  padding: 22px 10px;
+  color: #8d9bb0;
+  text-align: center;
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .recent-order-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+
+  .recent-order-details {
+    grid-column: 1;
+    padding-left: 45px;
+  }
+
+  .recent-order-card > .status-badge {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .recent-order-card > .row-actions {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+  }
+}
+
+@media (max-width: 420px) {
+  .recent-order-card {
+    padding: 10px;
+  }
+
+  .recent-order-id b,
+  .recent-order-details b {
+    font-size: 10px;
+  }
+}
+
+
+/* KODA product image fallback */
+.highlight-product-image.image-load-failed::after {
+  content: 'Image unavailable';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #9aabc0;
+  font-size: 12px;
+  font-weight: 600;
+  background: #15243a;
+}
+
+
+/* KODA branded dashboard topbar */
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  margin-right: auto;
+  min-width: 0;
+}
+.topbar-brand img {
+  display: block;
+  width: 150px;
+  height: 48px;
+  object-fit: contain;
+  object-position: left center;
+  border-radius: 4px;
+}
+.topbar-logout-button {
+  min-width: 42px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  color: #fff;
+  background: #ef4444;
+  border: 1px solid #f87171;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.topbar-logout-button:hover {
+  background: #dc2626;
+}
+@media (max-width: 760px) {
+  .admin-topbar {
+    gap: 9px;
+    padding: 0 10px;
+  }
+  .topbar-brand img {
+    width: 112px;
+    height: 44px;
+  }
+  .topbar-right {
+    gap: 6px;
+  }
+  .topbar-logout-button {
+    width: 40px;
+    min-width: 40px;
+    padding: 0;
+  }
+  .topbar-logout-button span {
+    display: none;
+  }
+}
